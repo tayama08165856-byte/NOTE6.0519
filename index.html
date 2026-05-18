@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NOTE - メディカルメモ</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>NOTE</h1>
+        </header>
+
+        <nav class="tab-bar">
+            <button class="tab-btn active" data-tab="home-tab" id="tab-home">
+                <span class="icon">🏠</span>
+                <span class="label">ホーム</span>
+            </button>
+            <button class="tab-btn" data-tab="create-tab" id="tab-create">
+                <span class="icon">✎</span>
+                <span class="label">作成</span>
+            </button>
+            <button class="tab-btn" data-tab="list-tab" id="tab-list">
+                <span class="icon">📋</span>
+                <span class="label">一覧</span>
+            </button>
+            <button class="tab-btn" data-tab="category-tab" id="tab-category">
+                <span class="icon">🏷️</span>
+                <span class="label">項目別</span>
+            </button>
+            <button class="tab-btn" data-tab="date-tab" id="tab-date">
+                <span class="icon">📅</span>
+                <span class="label">日付別</span>
+            </button>
+        </nav>
+
+        <!-- グローバル検索・ソート（作成タブ以外で表示） -->
+        <div id="global-controls" class="list-controls hidden">
+            <div class="search-container">
+                <input type="text" id="search-input" placeholder="検索...">
+            </div>
+            <div class="sort-container">
+                <select id="sort-select">
+                    <option value="newest">新しい順</option>
+                    <option value="oldest">古い順</option>
+                    <option value="title">タイトル順</option>
+                    <option value="category">項目順</option>
+                </select>
+            </div>
+        </div>
+
+        <main class="content-area">
+            <!-- ホームセクション -->
+            <section id="home-tab" class="tab-content active">
+                <div class="home-container">
+                    <div class="hero-search">
+                        <h2>何をお探しですか？</h2>
+                        <div class="main-search-wrapper">
+                            <input type="text" id="home-search-input" placeholder="メモの内容、キーワードで検索...">
+                            <span class="search-icon">🔍</span>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-actions">
+                        <button class="action-card" onclick="document.getElementById('tab-create').click()">
+                            <span class="icon">➕</span>
+                            <span>新規作成</span>
+                        </button>
+                        <button class="action-card" onclick="document.getElementById('tab-category').click()">
+                            <span class="icon">🏷️</span>
+                            <span>項目で探す</span>
+                        </button>
+                    </div>
+
+                    <div class="recent-section">
+                        <h3>最近のメモ</h3>
+                        <div id="recent-memos" class="memo-grid"></div>
+                        <button class="view-all-link" onclick="document.getElementById('tab-list').click()">すべてのメモを見る →</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- メモ作成セクション -->
+            <section id="create-tab" class="tab-content">
+                <div class="form-container">
+                    <div class="form-group">
+                        <label for="memo-title">タイトル</label>
+                        <input type="text" id="memo-title" placeholder="タイトルを入力...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="memo-points">要点</label>
+                        <textarea id="memo-points" rows="2" placeholder="重要なポイントを簡潔に..."></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label for="memo-date">日付</label>
+                            <input type="date" id="memo-date">
+                        </div>
+                        <div class="form-group flex-1">
+                            <label for="memo-category">項目（カテゴリー）</label>
+                            <div class="category-input-wrapper">
+                                <select id="memo-category"></select>
+                                <button id="add-category-btn" class="icon-btn">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="memo-summary">概要</label>
+                        <textarea id="memo-summary" rows="4" placeholder="メモの概要を入力..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="memo-content">本文</label>
+                        <textarea id="memo-content" rows="50" placeholder="内容を入力..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>画像・PDF添付</label>
+                        <div id="drop-area" class="drop-area">
+                            <div class="drop-message">
+                                <span class="icon">📁</span>
+                                <p>画像やPDFをドラッグ＆ドロップ</p>
+                            </div>
+                            <input type="file" id="file-input" multiple accept="image/*,application/pdf" hidden>
+                        </div>
+                        <div id="file-preview-container" class="preview-grid"></div>
+                    </div>
+
+                    <div class="action-bar">
+                        <button id="save-btn" class="primary-btn">保存する</button>
+                        <button id="cancel-edit-btn" class="secondary-btn hidden">キャンセル</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- メモ一覧セクション -->
+            <section id="list-tab" class="tab-content">
+                <div id="memo-list" class="memo-grid">
+                    <div class="empty-state">ありません</div>
+                </div>
+            </section>
+
+            <!-- 項目別セクション -->
+            <section id="category-tab" class="tab-content">
+                <div id="category-view" class="grouped-view"></div>
+            </section>
+
+            <!-- 日付別セクション -->
+            <section id="date-tab" class="tab-content">
+                <div id="date-view" class="grouped-view"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 項目追加モーダル -->
+    <div id="category-modal" class="modal">
+        <div class="modal-content">
+            <h3>項目を追加</h3>
+            <div class="form-group" style="margin-top: 1rem;">
+                <input type="text" id="new-category-name" placeholder="項目名...">
+            </div>
+            <div class="modal-actions">
+                <button id="confirm-add-category" class="primary-btn">追加</button>
+                <button id="cancel-add-category" class="secondary-btn">キャンセル</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全画面ビューアー -->
+    <div id="viewer-modal" class="viewer-modal">
+        <button id="close-viewer" class="close-viewer">&times;</button>
+        <div id="viewer-content" class="viewer-content"></div>
+        <div class="viewer-nav">
+            <button id="prev-btn" class="nav-btn">◀</button>
+            <span id="viewer-index">1 / 1</span>
+            <button id="next-btn" class="nav-btn">▶</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
